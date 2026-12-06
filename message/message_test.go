@@ -103,6 +103,17 @@ func TestValidate(t *testing.T) {
 	}
 }
 
+// Create допустим с версией больше 1: soft-delete сущность возрождается
+// и продолжает монотонную нумерацию, а payload несут полное состояние.
+func TestValidateCreateWithVersionAboveOne(t *testing.T) {
+	e := New("id", "order", "order-1", 3, OpCreate, &order{Total: 1}).
+		WithSource("orders-service", "v1")
+
+	if err := e.Validate(); err != nil {
+		t.Fatalf("create with version > 1: %v", err)
+	}
+}
+
 // Delete без payload валиден, остальные операции - нет
 func TestValidateDeleteWithoutPayload(t *testing.T) {
 	e := New[order]("id", "order", "order-1", 1, OpDelete, nil).WithSource("orders-service", "v1")

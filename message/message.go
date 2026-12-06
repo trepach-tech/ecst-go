@@ -124,15 +124,13 @@ func (m Message[T]) Validate() error {
 		add("Key is required")
 	}
 
-	// Version нужна получателю, чтоб отбрасывать уже примененные события
+	// Version нужна получателю, чтоб отбрасывать уже примененные события.
+	//
+	// Для create версия не обязана быть 1: сущность с soft-delete может быть
+	// возрождена и продолжить монотонную нумерацию версий. Получатель в любом
+	// случае применяет полное состояние, а не наращивает его от create.
 	if m.EntityVersion <= 0 {
 		add("Version must be > 0")
-	}
-
-	if m.Op == OpCreate {
-		if m.EntityVersion != 1 {
-			add("entity version must be 1 for create operation")
-		}
 	}
 
 	switch {
